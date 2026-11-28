@@ -209,9 +209,13 @@ function get_alias_description($name)
     return OPNsense\Firewall\Util::aliasSummary($name);
 }
 
-/* XXX deprecated */
 function return_gateways_status()
 {
+    $temp = getenv('OPNSENSE_MONITOR_FILE');
+    if (!empty($temp) && file_exists($temp)) {
+        return json_decode(file_get_contents($temp), true) ?? [];
+    }
+
     /* get the process state of all monitor instances */
     $result = plugins_run('return_gateways_status');
     if (empty($result['dpinger'])) {
