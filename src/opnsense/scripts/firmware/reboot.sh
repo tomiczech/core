@@ -30,16 +30,25 @@ WANT_REBOOT=1
 
 DUMMY_UPDATE=$(${PKG} update 2>&1)
 
-# We do not check for downloads here to make sure the actual version
-# we want is actually there.  The whole point of this script is a
-# hint to the console to reboot.  Worst case we are wrong and the
-# reboot doesn't happen.  The GUI offers more precise info about it.
+# Check if a base or kernel set is available or still pending locally.
 
-if update_candidate opnsense-update; then
-	if update_needed kernel || update_needed base; then
-		WANT_REBOOT=0
-	fi
-elif opnsense-update -bk -c; then
+THIS_ABI=$(opnsense-version -a)
+THAT_ABI=$(opnsense-version -x)
+KERNEL_REBOOT=
+BASE_REBOOT=
+FORCE_ALL=
+
+if [ -n "${THAT_ABI}" -a "${THIS_ABI}" != "${THAT_ABI}" ]; then
+	FORCE_ALL="-f"
+fi
+
+if update_candidate ${FORCE_ALL} opnsense-update; then
+	KERNEL_REBOOT=$(update_remote kernel)
+	BASE_REBOOT=$(update_remote base)
+fi
+
+if [ -n "${KERNEL_REBOOT:-$(update_local 'k')}" ] ||
+    [ -n "${BASE_REBOOT:-$(update_local 'b')}" ]; then
 	WANT_REBOOT=0
 fi
 

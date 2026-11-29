@@ -170,23 +170,12 @@ if [ -n "${REQUEST}" ]; then
 	output_request "${REQUEST}"
 fi
 
-# XXX get the local annotation of of set update or the normal fallback version
+# test if the locally installed set needs an update
 update_local()
 {
-	local VERSION=$(${PKG} query '%v' opnsense-update 2> /dev/null)
-	local ANNOTATED=$(${PKG} query '%At %Av' opnsense-update 2> /dev/null | \
-	    awk -v tag="product_${1}" '$1 == tag { print $2 }')
-
-	echo ${ANNOTATED:-${VERSION%%_*}}
-}
-
-# XXX preliminary check if an update to a set is needed
-update_needed()
-{
-	local LQUERY=$(update_local ${1})
-	local RQUERY=$(update_remote ${1})
-
-	[ -n "${LQUERY}" -a -n "${RQUERY}" -a "${LQUERY}" != "${RQUERY}" ]
+	if opnsense-update -cf -"${1}" > /dev/null; then
+		opnsense-update -v "${1}"
+	fi
 }
 
 # get the remote annotation of set update or the normal fallback version

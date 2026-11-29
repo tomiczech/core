@@ -311,12 +311,7 @@ else
             base_to_reboot=$(update_remote base)
         fi
 
-        if [ -z "${base_to_reboot}" ]; then
-            if opnsense-update -cbf; then
-                base_to_reboot="$(opnsense-update -v base)"
-            fi
-        fi
-
+        base_to_reboot="${base_to_reboot:-$(update_local 'b')}"
         if [ -n "${base_to_reboot}" ]; then
             base_to_delete="$(opnsense-update -vb)" # XXX -Ib
             base_is_size="$(opnsense-update -bfSr ${base_to_reboot})"
@@ -333,12 +328,7 @@ else
             fi
         fi
 
-        if [ -z "${kernel_to_reboot}" ]; then
-            if opnsense-update -cfk; then
-                kernel_to_reboot="$(opnsense-update -v kernel)"
-            fi
-        fi
-
+        kernel_to_reboot="${kernel_to_reboot:-$(update_local 'k')}"
         if [ -n "${kernel_to_reboot}" ]; then
             kernel_to_delete="$(opnsense-update -vk)" # XXX -Ik
             kernel_is_size="$(opnsense-update -fkSr ${kernel_to_reboot})"
