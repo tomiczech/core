@@ -313,12 +313,12 @@ else
 
         if [ -z "${base_to_reboot}" ]; then
             if opnsense-update -cbf; then
-                base_to_reboot="$(opnsense-update -v)"
+                base_to_reboot="$(opnsense-update -v base)"
             fi
         fi
 
         if [ -n "${base_to_reboot}" ]; then
-            base_to_delete="$(opnsense-update -vb)"
+            base_to_delete="$(opnsense-update -vb)" # XXX -Ib
             base_is_size="$(opnsense-update -bfSr ${base_to_reboot})"
             if [ "${base_to_reboot}${force_all}" != "${base_to_delete}" -a -n "${base_is_size}" ]; then
                 # XXX this could be a downgrade or reinstall
@@ -335,12 +335,12 @@ else
 
         if [ -z "${kernel_to_reboot}" ]; then
             if opnsense-update -cfk; then
-                kernel_to_reboot="$(opnsense-update -v)"
+                kernel_to_reboot="$(opnsense-update -v kernel)"
             fi
         fi
 
         if [ -n "${kernel_to_reboot}" ]; then
-            kernel_to_delete="$(opnsense-update -vk)"
+            kernel_to_delete="$(opnsense-update -vk)" # XXX -Ik
             kernel_is_size="$(opnsense-update -fkSr ${kernel_to_reboot})"
             if [ "${kernel_to_reboot}${force_all}" != "${kernel_to_delete}" -a -n "${kernel_is_size}" ]; then
                 # XXX this could be a downgrade or reinstall
@@ -363,13 +363,13 @@ if [ -n "${packages_is_size}" ]; then
 
     upgrade_major_message=$(sed -e 's/"/\\&/g' -e "s/%%UPGRADE_RELEASE%%/${upgrade_major_version}/g" /usr/local/opnsense/data/firmware/upgrade.html 2> /dev/null | tr '\n' ' ')
 
-    packages_to_delete="$(opnsense-update -vp)"
+    packages_to_delete="$(opnsense-update -vp)" # XXX -Ip
     if [ "${packages_to_delete}" != "${upgrade_major_version}" ]; then
         sets_upgraded="{\"name\":\"packages\",\"size\":\"${packages_is_size}\",\"current_version\":\"${packages_to_delete}\",\"new_version\":\"${upgrade_major_version}\",\"repository\":\"${product_repo}\"}"
         upgrade_needs_reboot="1"
     fi
 
-    kernel_to_delete="$(opnsense-update -vk)"
+    kernel_to_delete="$(opnsense-update -vk)" # XXX -Ik
     if [ "${kernel_to_delete}" != "${upgrade_major_version}" ]; then
         kernel_is_size="$(opnsense-update -SRk)"
         if [ -n "${kernel_is_size}" ]; then
@@ -381,7 +381,7 @@ if [ -n "${packages_is_size}" ]; then
         fi
     fi
 
-    base_to_delete="$(opnsense-update -vb)"
+    base_to_delete="$(opnsense-update -vb)" # XXX -Ib
     if [ "${base_to_delete}" != "${upgrade_major_version}" ]; then
         base_is_size="$(opnsense-update -SRb)"
         if [ -n "${base_is_size}" ]; then
